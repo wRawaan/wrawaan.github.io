@@ -1,3 +1,3 @@
 # Rawaan.github.io
 Portfolio for displaying my projects.
-https://wrawaan.github.io/Rawaan.github.io/
+https://wrawaan.github.io
