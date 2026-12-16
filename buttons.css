@@ -1,0 +1,52 @@
+/* Buttons: corner brackets for the main buttons, a star-linked line for "Next transmission". */
+
+/* ---------- "See my work" and "View all projects": corner brackets ---------- */
+.btn {
+  position: relative; display: inline-block;
+  padding: 1rem 2.3rem; border: 0; border-radius: 0; background: none;
+  letter-spacing: .08em; color: var(--star);
+  transition: color .4s ease, text-shadow .4s ease;
+}
+.btn:hover { color: var(--halo); border-color: transparent; box-shadow: none; text-shadow: 0 0 18px rgba(232, 217, 168, .55); }
+.btn::before {
+  content: ""; position: absolute; inset: -6px; pointer-events: none;
+  transition: inset .45s cubic-bezier(.2, .8, .2, 1), filter .45s ease;
+  background:
+    linear-gradient(var(--halo), var(--halo)) 0 0 / 15px 1px no-repeat,
+    linear-gradient(var(--halo), var(--halo)) 0 0 / 1px 15px no-repeat,
+    linear-gradient(var(--halo), var(--halo)) 100% 0 / 15px 1px no-repeat,
+    linear-gradient(var(--halo), var(--halo)) 100% 0 / 1px 15px no-repeat,
+    linear-gradient(var(--halo), var(--halo)) 0 100% / 15px 1px no-repeat,
+    linear-gradient(var(--halo), var(--halo)) 0 100% / 1px 15px no-repeat,
+    linear-gradient(var(--halo), var(--halo)) 100% 100% / 15px 1px no-repeat,
+    linear-gradient(var(--halo), var(--halo)) 100% 100% / 1px 15px no-repeat;
+}
+.btn:hover::before, .btn:focus-visible::before { inset: 0; filter: drop-shadow(0 0 5px rgba(232, 217, 168, .7)); }
+.btn:focus-visible { outline: 1px dashed rgba(232, 217, 168, .6); outline-offset: 10px; }
+
+/* ---------- "Next transmission": label between two fading lines that end in stars ---------- */
+.tx-btn {
+  --ln: 2.2rem;                                   /* length of each line */
+  position: relative; border: 0; border-radius: 0; box-shadow: none;
+  padding: .6rem calc(var(--ln) + 1.3rem);
+  font: inherit; font-size: .9rem; letter-spacing: .08em; color: var(--star); cursor: pointer;
+  background:
+    linear-gradient(90deg, rgba(232, 217, 168, 0), var(--halo)) left center / var(--ln) 1px no-repeat,
+    linear-gradient(270deg, rgba(232, 217, 168, 0), var(--halo)) right center / var(--ln) 1px no-repeat;
+  transition: color .4s ease, padding .45s cubic-bezier(.2, .8, .2, 1), background-size .45s cubic-bezier(.2, .8, .2, 1);
+}
+.tx-btn::before, .tx-btn::after {
+  content: ""; position: absolute; top: 50%; width: 6px; height: 6px; background: var(--halo);
+  box-shadow: 0 0 8px rgba(232, 217, 168, .8);
+  transition: left .45s cubic-bezier(.2, .8, .2, 1), right .45s cubic-bezier(.2, .8, .2, 1);
+}
+.tx-btn::before { left: calc(var(--ln) + .4rem); transform: translateY(-50%) rotate(45deg); }
+.tx-btn::after { right: calc(var(--ln) + .4rem); transform: translateY(-50%) rotate(45deg); }
+.tx-btn:hover, .tx-btn:focus-visible { --ln: 3.2rem; color: var(--halo); box-shadow: none; border-color: transparent; }
+.tx-btn:hover::before, .tx-btn:hover::after, .tx-btn:focus-visible::before, .tx-btn:focus-visible::after { animation: star-twinkle 1.2s ease-in-out infinite; }
+.tx-btn:focus-visible { outline: 1px dashed rgba(232, 217, 168, .6); outline-offset: 6px; }
+@keyframes star-twinkle { 50% { box-shadow: 0 0 14px rgba(255, 255, 255, .95); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn::before, .tx-btn, .tx-btn::before, .tx-btn::after { transition: none; animation: none; }
+}
