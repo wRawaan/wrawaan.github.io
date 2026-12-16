@@ -66,6 +66,151 @@
 }
 .card:hover .card-actions, .card:focus-within .card-actions { opacity: 1; transform: none; }
 
+/* Make .cards the positioning anchor */
+.cards {
+  position: relative;
+}
+
+/* Overlapping "More on GitHub" card */
+.card-more {
+  position: absolute;
+  left: 50%;
+  bottom: 2.5rem;
+  transform: translateX(-50%) perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--s));
+  z-index: 20;
+  width: min(26rem, 90%);
+  padding: 2rem 1.75rem;
+  background: rgba(11, 16, 32, .85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .65);
+}
+
+.card-more .card-body {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .65rem;
+}
+
+/* Keep the GitHub link visible without needing hover first */
+.card-more .card-actions {
+  opacity: 1;
+  transform: none;
+  margin-top: .5rem;
+}
+
+.card-stack {
+  position: relative;
+  z-index: 2;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: rgba(11, 16, 32, .92);
+}
+
+.card-stack-frame {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 217, 168, .18);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(159, 180, 255, .06), transparent 68%),
+    radial-gradient(rgba(255, 255, 255, .14) 1px, transparent 1.5px);
+  background-size: 100% 100%, 20px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  overflow: hidden;
+  transition: border-color .45s ease, background-color .45s ease;
+}
+
+/* Inner inset hairline border */
+.card-stack-frame::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, .07);
+  pointer-events: none;
+  transition: border-color .45s ease, inset .45s ease;
+}
+
+/* Corner L-brackets using a subtle radial/conic accent or clean corner marks */
+.card-stack-frame::after {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  border-radius: 4px;
+  background:
+    linear-gradient(to right, rgba(232, 217, 168, .45) 14px, transparent 14px) top left / 100% 1px no-repeat,
+    linear-gradient(to bottom, rgba(232, 217, 168, .45) 14px, transparent 14px) top left / 1px 100% no-repeat,
+    linear-gradient(to left, rgba(232, 217, 168, .45) 14px, transparent 14px) top right / 100% 1px no-repeat,
+    linear-gradient(to bottom, rgba(232, 217, 168, .45) 14px, transparent 14px) top right / 1px 100% no-repeat,
+    linear-gradient(to right, rgba(232, 217, 168, .45) 14px, transparent 14px) bottom left / 100% 1px no-repeat,
+    linear-gradient(to top, rgba(232, 217, 168, .45) 14px, transparent 14px) bottom left / 1px 100% no-repeat,
+    linear-gradient(to left, rgba(232, 217, 168, .45) 14px, transparent 14px) bottom right / 100% 1px no-repeat,
+    linear-gradient(to top, rgba(232, 217, 168, .45) 14px, transparent 14px) bottom right / 1px 100% no-repeat;
+  pointer-events: none;
+  opacity: .75;
+  transition: opacity .45s ease, inset .45s ease;
+}
+
+/* Brighten the frame subtly when hovering the card */
+.card-stack:hover .card-stack-frame,
+.card-stack:focus-within .card-stack-frame {
+  border-color: rgba(232, 217, 168, .34);
+}
+
+.card-stack:hover .card-stack-frame::before,
+.card-stack:focus-within .card-stack-frame::before {
+  border-color: rgba(159, 180, 255, .22);
+}
+
+.card-stack:hover .card-stack-frame::after,
+.card-stack:focus-within .card-stack-frame::after {
+  opacity: 1;
+  inset: 13px;
+}
+
+.card-stack-body {
+  position: relative;
+  z-index: 1;
+  padding: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .45rem;
+}
+
+.card-stack .card-actions {
+  opacity: 1;
+  transform: none;
+  justify-content: center;
+}
+
+
+
+@media (max-width: 720px) {
+  .card-more {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--s));
+    width: 100%;
+  }
+}
+
 /* Touch screens can't hover, so show everything */
 @media (hover: none) {
   .card-actions { opacity: 1; transform: none; }
