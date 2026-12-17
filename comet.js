@@ -8,8 +8,30 @@ const hudScore = document.getElementById("c-score");
 const hudTime = document.getElementById("c-time");
 const hudCombo = document.getElementById("c-combo");
 
+// ASCII mode: the whole game redrawn as text characters. The visitor's choice is remembered.
+const ASCII_KEY = "comet-ascii";
+let asciiPref = false;
+try { asciiPref = localStorage.getItem(ASCII_KEY) === "1"; } catch (e) {}
+
 if (canvas && btn) {
   let game = null;
+
+  const asciiBtn = document.createElement("button");
+  asciiBtn.type = "button";
+  asciiBtn.className = "comet-ascii-btn";
+  const paintAsciiBtn = () => {
+    asciiBtn.textContent = "[ ASCII " + (asciiPref ? "on" : "off") + " ]";
+    asciiBtn.setAttribute("aria-pressed", String(asciiPref));
+  };
+  paintAsciiBtn();
+  asciiBtn.addEventListener("click", () => {
+    asciiPref = !asciiPref;
+    paintAsciiBtn();
+    try { localStorage.setItem(ASCII_KEY, asciiPref ? "1" : "0"); } catch (e) {}
+    if (game) game.setAscii(asciiPref);
+  });
+  canvas.closest(".demo").appendChild(asciiBtn);
+
   btn.addEventListener("click", async () => {
     btn.disabled = true;
     btn.textContent = "Loading…";
@@ -28,6 +50,51 @@ if (canvas && btn) {
     btn.disabled = false;
     game.start();
   });
+}
+
+// Turns what is drawn on a WebGL canvas into coloured text on a second canvas.
+function createAsciiRenderer(source, target) {
+  const RAMP = " .:-=+*#%@";                       // from empty to brightest
+  const FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  const actx = target.getContext("2d");
+  const sample = document.createElement("canvas");
+  const sctx = sample.getContext("2d", { willReadFrequently: true });
+  let cols = 100, rows = 40, W = 0, H = 0;
+  return {
+    // Works out the character grid for a display size. Returns the (small) size the 3D scene should render at.
+    layout(w, h, dpr) {
+      W = w; H = h;
+      const cell = Math.max(6, Math.min(12, Math.round(w / 110)));
+      cols = Math.max(20, Math.floor(w / cell));
+      rows = Math.max(10, Math.floor(h / Math.round(cell * 1.8)));
+      sample.width = cols; sample.height = rows;
+      target.width = Math.round(w * dpr); target.height = Math.round(h * dpr);
+      actx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { width: cols * 3, height: rows * 3 };
+    },
+    draw() {
+      sctx.drawImage(source, 0, 0, cols, rows);
+      const data = sctx.getImageData(0, 0, cols, rows).data;
+      const dw = W / cols, dh = H / rows;
+      actx.fillStyle = "#05070f";
+      actx.fillRect(0, 0, W, H);
+      actx.font = Math.min(dh * 0.95, dw / 0.6).toFixed(1) + "px " + FONT;
+      actx.textAlign = "center";
+      actx.textBaseline = "middle";
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const i = (y * cols + x) * 4, r = data[i], g = data[i + 1], b = data[i + 2];
+          const peak = Math.max(r, g, b);
+          if (peak < 18) continue;                  // dark space stays empty
+          const idx = Math.min(RAMP.length - 1, Math.floor(Math.pow(peak / 255, 0.75) * (RAMP.length - 1) + 0.5));
+          if (idx === 0) continue;
+          const k = (255 / peak) * (0.55 + 0.45 * (peak / 255)); // keep the colour, let the character show brightness
+          actx.fillStyle = "rgb(" + ((r * k) | 0) + "," + ((g * k) | 0) + "," + ((b * k) | 0) + ")";
+          actx.fillText(RAMP[idx], x * dw + dw / 2, y * dh + dh / 2);
+        }
+      }
+    }
+  };
 }
 
 function createGame(THREE) {
@@ -53,11 +120,28 @@ function createGame(THREE) {
   camera.position.set(0, 0, 6);
   camera.lookAt(0, 0, -20);
 
+  // ---- ASCII mode ----
+  const asciiCanvas = document.createElement("canvas");
+  asciiCanvas.className = "comet-ascii";
+  asciiCanvas.setAttribute("aria-hidden", "true");
+  asciiCanvas.style.display = "none";
+  canvas.insertAdjacentElement("afterend", asciiCanvas);
+  const ascii = createAsciiRenderer(canvas, asciiCanvas);
+  let asciiOn = false;
+
   let boundX = 5, boundY = 3;
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setSize(w, h, false);
+    if (asciiOn) {
+      // render small: each text character then averages a few pixels, so thin stars do not flicker away
+      const size = ascii.layout(w, h, Math.min(devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(1);
+      renderer.setSize(size.width, size.height, false);
+    } else {
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+    }
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     const halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
@@ -334,6 +418,7 @@ function createGame(THREE) {
     last = now;
     if (state === "play") update(dt);
     renderer.render(scene, camera);
+    if (asciiOn) ascii.draw();
     if (state === "play") raf = requestAnimationFrame(frame);
   }
 
@@ -350,7 +435,15 @@ function createGame(THREE) {
     else if (state === "play") schedule();
   }, { threshold: 0.1 }).observe(canvas);
 
-  return {
+  const api = {
+    setAscii(on) {
+      asciiOn = on;
+      asciiCanvas.style.display = on ? "block" : "none";
+      canvas.style.opacity = on ? "0" : "";          // still there for the mouse, just not shown
+      resize();
+      renderer.render(scene, camera);
+      if (on) ascii.draw();
+    },
     start() {
       for (const o of objs) scene.remove(o.mesh);
       objs = [];
@@ -366,4 +459,6 @@ function createGame(THREE) {
       schedule();
     }
   };
+  if (asciiPref) api.setAscii(true);
+  return api;
 }
