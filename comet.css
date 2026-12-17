@@ -35,3 +35,13 @@
 .comet-lives span { color: var(--halo); text-shadow: 0 0 12px rgba(232, 217, 168, .7); transition: color .3s ease, transform .3s ease; }
 .comet-lives .lost { color: rgba(255, 255, 255, .2); text-shadow: none; transform: scale(.75); }
 .demo.playing .comet-lives { opacity: 1; }
+
+/* ASCII mode */
+#comet .comet-ascii { position: absolute; inset: 0; pointer-events: none; }
+.comet-ascii-btn {
+  position: absolute; right: 1.25rem; bottom: 1rem; z-index: 3; padding: .3rem .2rem;
+  background: none; border: 0; cursor: pointer;
+  font: 400 .85rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .06em;
+  color: var(--text-dim); transition: color .3s ease, text-shadow .3s ease;
+}
+.comet-ascii-btn:hover, .comet-ascii-btn[aria-pressed="true"] { color: var(--halo); text-shadow: 0 0 12px rgba(232, 217, 168, .5); }
