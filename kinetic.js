@@ -122,6 +122,9 @@
   document.fonts.ready.then(() => {
     measure();
     ready = true;
-    setTimeout(() => { introStart = performance.now(); start(); }, INTRO_DELAY);
+    const go = () => setTimeout(() => { introStart = performance.now(); start(); }, INTRO_DELAY);
+    // If the intro screen is showing, wait until it has finished
+    if (document.documentElement.classList.contains("intro-on")) addEventListener("intro:done", go, { once: true });
+    else go();
   });
 })();
